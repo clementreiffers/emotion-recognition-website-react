@@ -1,5 +1,5 @@
 export const URL_EMOTION_RECOGNITION_MODEL =
-  "https://cdn.jsdelivr.net/gh/clementreiffers/emotion-recognition-website@main/resnet50js_ferplus/model.json";
+  "https://raw.githubusercontent.com/clementreiffers/emotion-recognition-website/main/resnet50js_ferplus/model.json";
 
 export const MODEL_INDEXEDDB_KEY = "indexeddb://emotion-resnet50-ferplus-v1";
 
