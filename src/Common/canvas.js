@@ -1,95 +1,48 @@
-import { predict } from "./tensorflowPredictions";
 import {
   EMOTION_PANEL_BG_COLOR,
   EMOTION_PANEL_COLOR,
   SIZE_EMOTION_PANEL,
 } from "../Constants/canvas.constant";
 
-const _setRectStyle = (context) => {
-  context.lineWidth = "0.8";
-  context.strokeStyle = "red";
+const _getRectDim = (boundingBox, context) => {
+  const x = boundingBox.xMin * context.canvas.width;
+  const y = boundingBox.yMin * context.canvas.height;
+  const width = (boundingBox.xMax - boundingBox.xMin) * context.canvas.width;
+  const height = (boundingBox.yMax - boundingBox.yMin) * context.canvas.height;
+  return { x, y, width, height };
 };
 
-const _drawRect = (context, boundingBox) => {
-  // rectangle draw all around the face
+const _drawRect = (context, { x, y, width, height }) => {
   context.beginPath();
-  _setRectStyle(context);
-  const { x, y, width } = _getRectDim(boundingBox, context);
-  const height = boundingBox.height * context.canvas.height;
+  context.lineWidth = 2;
+  context.strokeStyle = "red";
   context.rect(x, y, width, height);
   context.stroke();
 };
 
-const _getFace = (context, boundingBox) => {
-  const { x, y, width } = _getRectDim(boundingBox, context);
-  const height = boundingBox.height * context.canvas.height;
-  return context.getImageData(x, y, width, height);
-};
-const _setFillStyle = (context, color) => (context.fillStyle = color);
+const _drawLabel = (context, text, { x, y, width }) => {
+  if (!text) return;
+  const panelY = Math.max(0, y - SIZE_EMOTION_PANEL);
+  context.fillStyle = EMOTION_PANEL_BG_COLOR;
+  context.fillRect(x, panelY, width, SIZE_EMOTION_PANEL);
 
-const _getRectDim = (boundingBox, context) => {
-  const x = boundingBox.xCenter * context.canvas.width;
-  const y = boundingBox.yCenter * context.canvas.height - SIZE_EMOTION_PANEL;
-  const width = boundingBox.width * context.canvas.width;
-  return { x, y, width };
+  context.font = `${Math.round(SIZE_EMOTION_PANEL * 0.6)}px sans-serif`;
+  context.fillStyle = EMOTION_PANEL_COLOR;
+  context.fillText(text, x + 8, panelY + SIZE_EMOTION_PANEL * 0.7, width - 16);
 };
 
-const _drawPanel = (context, boundingBox) => {
-  const { x, y, width } = _getRectDim(boundingBox, context);
-  context.fillRect(x, y, width, SIZE_EMOTION_PANEL);
-};
+const drawOnCanvas = (context, video, detections, labels) => {
+  if (!video || video.readyState < 2) return;
 
-const _setFont = (context) => (context.font = SIZE_EMOTION_PANEL + "px serif");
+  const { width, height } = context.canvas;
+  context.clearRect(0, 0, width, height);
+  context.drawImage(video, 0, 0, width, height);
 
-const _drawText = (context, text, boundingBox) => {
-  const { x, y, width } = _getRectDim(boundingBox, context);
-  context.stroke();
-  context.fillText(text, x, y + SIZE_EMOTION_PANEL, width);
-};
-
-const _drawEmotionPanel = (context, boundingBox, prediction) => {
-  _setFillStyle(context, EMOTION_PANEL_BG_COLOR);
-  _drawPanel(context, boundingBox);
-  _setFont(context);
-  _setFillStyle(context, EMOTION_PANEL_COLOR);
-  _drawText(context, prediction, boundingBox);
-};
-
-const _isBoundingBoxPositive = (boundingBox) =>
-  boundingBox.xCenter > 0 &&
-  boundingBox.yCenter > 0 &&
-  boundingBox.width > 0 &&
-  boundingBox.height > 0;
-
-const _clearCanvas = (context) =>
-  context.clearRect(0, 0, context.canvas.width, context.canvas.height);
-
-const _drawImage = (video, context) =>
-  context.drawImage(video, 0, 0, context.canvas.width, context.canvas.height);
-
-const _drawPrediction = (context, bb, emotionRecognizer, state) =>
-  _drawEmotionPanel(
-    context,
-    bb,
-    predict(emotionRecognizer, state, _getFace(context, bb))
-  );
-
-const drawOnCanvas = (
-  state,
-  context,
-  video,
-  boundingBox,
-  emotionRecognizer
-) => {
-  _clearCanvas(context);
-  _drawImage(video, context);
-  for (let bb of boundingBox) {
-    // recuperation of all values into boundingBox (coordinate of face)
-    _drawRect(context, bb);
-    // recuperation of face only if boundingBox has valuable coordinates
-    if (_isBoundingBoxPositive(bb) && state.isModelSet) {
-      _drawPrediction(context, bb, emotionRecognizer, state);
-    }
+  for (let i = 0; i < detections.length; i++) {
+    const bb = detections[i];
+    const rect = _getRectDim(bb, context);
+    _drawRect(context, rect);
+    _drawLabel(context, labels[i] || "", rect);
   }
 };
 

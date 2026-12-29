@@ -1,35 +1,38 @@
-import React, { useState } from "react";
+import React, { useCallback, useEffect, useState } from "react";
 import { Loading } from "./Loading";
 import { GithubLink } from "./GithubLink";
 
-type switchCameraProps = {
-  isModelLoaded: boolean,
-  setConstraints: Function,
-};
-
-const SwitchCamera = (props: switchCameraProps) => {
+const SwitchCamera = ({ isModelLoaded, loadProgress, setConstraints }) => {
   const [devices, setDevices] = useState([]);
 
-  const handleDevices = React.useCallback(
-    (mediaDevices) =>
-      setDevices(mediaDevices.filter(({ kind }) => kind === "videoinput")),
-    [setDevices]
-  );
+  const handleDevices = useCallback((mediaDevices) => {
+    setDevices(mediaDevices.filter(({ kind }) => kind === "videoinput"));
+  }, []);
 
-  React.useEffect(() => {
-    navigator.mediaDevices.enumerateDevices().then(handleDevices);
+  useEffect(() => {
+    if (navigator.mediaDevices?.enumerateDevices) {
+      navigator.mediaDevices.enumerateDevices().then(handleDevices);
+    }
   }, [handleDevices]);
+
+  const handleCameraChange = (event) => {
+    const deviceId = event.target.value;
+    if (deviceId) {
+      setConstraints({ deviceId: { exact: deviceId } });
+    }
+  };
 
   return (
     <div className="info">
-      {!props.isModelLoaded ? <Loading /> : <GithubLink />}
+      {!isModelLoaded ? <Loading progress={loadProgress} /> : <GithubLink />}
       <div>
-        <select className={"cameraSelector"}>
+        <select
+          className="cameraSelector"
+          onChange={handleCameraChange}
+          aria-label="Select camera"
+        >
           {devices.map((device, key) => (
-            <option
-              key={device.deviceId}
-              onClick={() => props.setConstraints(device)}
-            >
+            <option key={device.deviceId || key} value={device.deviceId}>
               {device.label || `Device ${key + 1}`}
             </option>
           ))}

@@ -1,23 +1,16 @@
-import * as R from "ramda";
+const magnifyResults = (listOfEmotions) => (predictions) => {
+  let bestIndex = 0;
+  let bestScore = -1;
 
-const getPercentage = R.pipe(R.multiply(100), parseInt);
+  for (let i = 0; i < predictions.length; i++) {
+    if (predictions[i] > bestScore) {
+      bestScore = predictions[i];
+      bestIndex = i;
+    }
+  }
 
-const getScoreInPercentage = R.map(getPercentage);
-
-const getEmotionNearToItsScore = (listOfEmotions) => (pred) =>
-  R.transpose([listOfEmotions, pred]);
-
-const getListOfEmotionsSorted = R.sortBy(R.prop(1));
-
-const magnifyResults = (listOfEmotions) =>
-  R.pipe(
-    getScoreInPercentage,
-    getEmotionNearToItsScore(listOfEmotions),
-    getListOfEmotionsSorted,
-    R.reverse,
-    R.nth(0),
-    R.append(" %"),
-    R.join("")
-  );
+  const percentage = Math.trunc(bestScore * 100);
+  return `${listOfEmotions[bestIndex]}${percentage} %`;
+};
 
 export default magnifyResults;

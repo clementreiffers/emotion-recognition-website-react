@@ -1,23 +1,19 @@
-import FaceDetection from "@mediapipe/face_detection";
-import { Camera } from "@mediapipe/camera_utils";
-import { URL_JS_DELIVR } from "./url.constant";
+import {
+  URL_MEDIAPIPE_FACE_MODEL,
+  URL_MEDIAPIPE_WASM,
+} from "./url.constant";
 
-const locateFaceDetectionFile = (file: string): string =>
-  `${URL_JS_DELIVR}${file}`;
-
-const FACE_DETECTION_PROPS = {
-  faceDetectionOptions: {
-    model: "short",
-  },
-  faceDetection: new FaceDetection.FaceDetection({
-    locateFile: (file) => locateFaceDetectionFile(file),
-  }),
-  camera: ({ mediaSrc, onFrame, width, height }) =>
-    new Camera(mediaSrc, {
-      onFrame,
-      width,
-      height,
-    }),
+export const createFaceDetector = async () => {
+  const { FaceDetector, FilesetResolver } = await import(
+    "@mediapipe/tasks-vision"
+  );
+  const vision = await FilesetResolver.forVisionTasks(URL_MEDIAPIPE_WASM);
+  return FaceDetector.createFromOptions(vision, {
+    baseOptions: {
+      modelAssetPath: URL_MEDIAPIPE_FACE_MODEL,
+      delegate: "GPU",
+    },
+    runningMode: "VIDEO",
+    minDetectionConfidence: 0.5,
+  });
 };
-
-export { FACE_DETECTION_PROPS };

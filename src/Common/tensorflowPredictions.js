@@ -1,29 +1,23 @@
 import { EMOTIONS, NO_MODEL } from "../Constants/emotionRecognizer.constant";
-import * as tf from "@tensorflow/tfjs";
 import magnifyResults from "./magnifyResults";
-import { treatImg } from "./tensorflowImages";
+import { extractFaceTensor } from "./tensorflowImages";
 
-const _predictTensor = (state, model, tfResizedImage) => {
-  if (state.isModelSet) {
-    let predict = Array.from(model.predict(tfResizedImage).dataSync());
-    tfResizedImage.dispose();
-    return magnifyResults(EMOTIONS)(predict);
-  } else {
+const predictAsync = async (model, video, boundingBox) => {
+  if (!model) {
     return NO_MODEL;
   }
-};
-const _predictImg = (emotionRecognizer, state, face) =>
-  _predictTensor(state, emotionRecognizer, treatImg(face));
 
-const predict = (emotionRecognizer, state, face) => {
-  let prediction = "";
-  tf.engine().startScope();
-  tf.tidy(() => {
-    prediction = _predictImg(emotionRecognizer, state, face);
-  });
-  // Check tensor memory leak stop
-  tf.engine().endScope();
-  return prediction;
+  const tf = await import("@tensorflow/tfjs");
+  const inputTensor = extractFaceTensor(tf, video, boundingBox);
+  const outputTensor = model.predict(inputTensor);
+  inputTensor.dispose();
+
+  try {
+    const scores = await outputTensor.data();
+    return magnifyResults(EMOTIONS)(scores);
+  } finally {
+    outputTensor.dispose();
+  }
 };
 
-export { predict };
+export { predictAsync };
