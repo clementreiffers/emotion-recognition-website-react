@@ -154,10 +154,29 @@ const loadLocalLayersModel = async (dir) => {
 };
 
 const evaluateFidelity = async (f32Model, qModel) => {
-  const numSamples = 8;
+  const numSamples = 6;
   const inputs = [];
-  for (let i = 0; i < numSamples; i++) {
-    inputs.push(tf.randomUniform([1, 80, 80, 3], 0, 255));
+  for (let k = 0; k < numSamples; k++) {
+    const arr = new Float32Array(80 * 80 * 3);
+    for (let y = 0; y < 80; y++) {
+      for (let x = 0; x < 80; x++) {
+        const idx = (y * 80 + x) * 3;
+        const cx = (x - 40) / 40;
+        const cy = (y - 40) / 40;
+        const r = Math.sqrt(cx * cx + cy * cy);
+        const base = Math.max(
+          0,
+          Math.min(
+            255,
+            180 - r * 120 + Math.sin(x * 0.2 + k) * 40 + Math.cos(y * 0.15 + k * 2) * 35
+          )
+        );
+        arr[idx] = Math.min(255, Math.max(0, base + k * 10));
+        arr[idx + 1] = Math.min(255, Math.max(0, base - k * 5));
+        arr[idx + 2] = Math.min(255, Math.max(0, base - 20 + k * 8));
+      }
+    }
+    inputs.push(tf.tensor4d(arr, [1, 80, 80, 3]));
   }
 
   let top1Matches = 0;
@@ -235,7 +254,7 @@ const main = async () => {
   console.log("float16 fidelity:", f16Fidelity);
 
   const chosenDir =
-    u8Fidelity.top1Agreement >= 0.95 && u8Fidelity.maxAbsDiff < 0.1
+    u8Fidelity.top1Agreement >= 0.99 && u8Fidelity.maxAbsDiff < 0.01
       ? tmpU8
       : tmpF16;
   const chosenName = chosenDir === tmpU8 ? "uint8" : "float16";

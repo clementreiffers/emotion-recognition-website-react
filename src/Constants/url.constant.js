@@ -1,9 +1,10 @@
 export const URL_EMOTION_RECOGNITION_MODEL = `${import.meta.env.BASE_URL}models/resnet50js_ferplus_q/model.json`;
 
-export const MODEL_INDEXEDDB_KEY = "indexeddb://emotion-resnet50-ferplus-q-v2";
+export const MODEL_INDEXEDDB_KEY = "indexeddb://emotion-resnet50-ferplus-f16-v3";
 
 export const LEGACY_MODEL_INDEXEDDB_KEYS = [
   "indexeddb://emotion-resnet50-ferplus-v1",
+  "indexeddb://emotion-resnet50-ferplus-q-v2",
 ];
 
 export const URL_MEDIAPIPE_WASM =

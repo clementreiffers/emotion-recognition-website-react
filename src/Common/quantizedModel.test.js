@@ -20,10 +20,10 @@ describe("quantized model manifest", () => {
       totalBytes += fs.statSync(shardPath).size;
     }
 
-    expect(totalBytes).toBeLessThan(25 * 1024 * 1024);
+    expect(totalBytes).toBeLessThan(48 * 1024 * 1024);
 
     const quantizedWeights = group.weights.filter((w) => w.quantization);
     expect(quantizedWeights.length).toBeGreaterThan(0);
-    expect(quantizedWeights[0].quantization.dtype).toBe("uint8");
+    expect(quantizedWeights[0].quantization.dtype).toBe("float16");
   });
 });
