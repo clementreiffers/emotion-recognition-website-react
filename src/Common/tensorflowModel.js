@@ -1,4 +1,7 @@
-import { MODEL_INDEXEDDB_KEY } from "../Constants/url.constant";
+import {
+  LEGACY_MODEL_INDEXEDDB_KEYS,
+  MODEL_INDEXEDDB_KEY,
+} from "../Constants/url.constant";
 
 const TFJS_WASM_CDN =
   "https://cdn.jsdelivr.net/npm/@tensorflow/tfjs-backend-wasm@4.22.0/dist/";
@@ -61,7 +64,10 @@ const loadModel = async (url, onProgress, options = {}) => {
       },
     });
     try {
-      await model.save(dbKey);
+      await model.save(MODEL_INDEXEDDB_KEY);
+      for (const oldKey of LEGACY_MODEL_INDEXEDDB_KEYS) {
+        tf.io.removeModel(oldKey).catch(() => {});
+      }
     } catch {
       // IndexedDB can be unavailable in private mode or quota exceeded
     }

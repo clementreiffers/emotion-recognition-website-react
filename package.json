@@ -33,6 +33,7 @@
     "test": "vitest run",
     "predeploy": "yarn run build",
     "deploy": "gh-pages -d dist",
-    "format": "prettier --write \"src/**/*.{js,jsx,css}\""
+    "format": "prettier --write \"src/**/*.{js,jsx,css}\"",
+    "quantize:model": "node scripts/quantize-model.mjs"
   }
 }
