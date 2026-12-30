@@ -1,17 +1,15 @@
-const EMOTIONS = [
-  "😡 angry : ",
-  "🤮 disgust : ",
-  "😨 fear : ",
-  "😄 happy : ",
-  "😐 neutral : ",
-  "😭 sad : ",
-  "😯 surprise : ",
+export const EMOTIONS = [
+  { id: "angry", label: "Angry" },
+  { id: "disgust", label: "Disgust" },
+  { id: "fear", label: "Fear" },
+  { id: "happy", label: "Happy" },
+  { id: "neutral", label: "Neutral" },
+  { id: "sad", label: "Sad" },
+  { id: "surprise", label: "Surprise" },
 ];
 
-const NO_MODEL: string = "❌ model not loaded yet";
+export const NO_MODEL = "Model not loaded yet";
 
-const PRED_RESIZE_SHAPE: number[] = [1, 80, 80, 3];
+export const PRED_RESIZE_SHAPE = [1, 80, 80, 3];
 
-const RESIZE_SHAPE: number[] = [80, 80];
-
-export { EMOTIONS, NO_MODEL, PRED_RESIZE_SHAPE, RESIZE_SHAPE };
+export const RESIZE_SHAPE = [80, 80];

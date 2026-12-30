@@ -1,23 +1,23 @@
-import * as R from "ramda";
+export const rankEmotions = (emotions, scores) => {
+  if (!scores || !scores.length) return [];
 
-const getPercentage = R.pipe(R.multiply(100), parseInt);
+  return emotions
+    .map((emotion, idx) => {
+      const score = Number(scores[idx] ?? 0);
+      return {
+        id: emotion.id,
+        label: emotion.label,
+        score,
+        percentage: Math.trunc(score * 100),
+      };
+    })
+    .sort((a, b) => b.score - a.score);
+};
 
-const getScoreInPercentage = R.map(getPercentage);
-
-const getEmotionNearToItsScore = (listOfEmotions) => (pred) =>
-  R.transpose([listOfEmotions, pred]);
-
-const getListOfEmotionsSorted = R.sortBy(R.prop(1));
-
-const magnifyResults = (listOfEmotions) =>
-  R.pipe(
-    getScoreInPercentage,
-    getEmotionNearToItsScore(listOfEmotions),
-    getListOfEmotionsSorted,
-    R.reverse,
-    R.nth(0),
-    R.append(" %"),
-    R.join("")
-  );
+const magnifyResults = (listOfEmotions) => (predictions) => {
+  const ranked = rankEmotions(listOfEmotions, predictions);
+  if (!ranked.length) return "";
+  return `${ranked[0].label} : ${ranked[0].percentage} %`;
+};
 
 export default magnifyResults;
