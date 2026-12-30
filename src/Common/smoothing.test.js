@@ -31,13 +31,15 @@ describe("createTracker", () => {
     expect(afterGrace).toHaveLength(0);
   });
 
-  it("smooths emotion scores and returns formatted labels", () => {
+  it("smooths emotion scores and returns primary breakdown", () => {
     const tracker = createTracker();
     tracker.updateDetections(
       [{ xMin: 0.1, yMin: 0.1, xMax: 0.3, yMax: 0.3 }],
       100
     );
-    const labels = tracker.updateScores([[0, 0, 0, 0.8, 0.2, 0, 0]]);
-    expect(labels[0]).toBe("😄 happy : 80 %");
+    tracker.updateScores([[0, 0, 0, 0.8, 0.2, 0, 0]]);
+    const primary = tracker.getPrimaryBreakdown();
+    expect(primary[0]).toMatchObject({ id: "happy", label: "Happy", percentage: 80 });
+    expect(primary[1]).toMatchObject({ id: "neutral", label: "Neutral", percentage: 20 });
   });
 });

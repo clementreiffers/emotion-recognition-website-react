@@ -1,5 +1,5 @@
 import { EMOTIONS } from "../Constants/emotionRecognizer.constant";
-import magnifyResults from "./magnifyResults";
+import { rankEmotions } from "./magnifyResults";
 
 const BOX_ALPHA = 0.4;
 const SCORE_ALPHA = 0.35;
@@ -16,6 +16,9 @@ const dist = (a, b) => {
   const cb = centerOf(b);
   return Math.hypot(ca.cx - cb.cx, ca.cy - cb.cy);
 };
+
+const boxArea = (box) =>
+  Math.max(0, box.xMax - box.xMin) * Math.max(0, box.yMax - box.yMin);
 
 const emaBox = (prev, next, alpha = BOX_ALPHA) => ({
   xMin: prev.xMin + alpha * (next.xMin - prev.xMin),
@@ -61,14 +64,14 @@ export const createTracker = () => {
         nextTracks.push({
           box: emaBox(prev.box, det),
           scores: prev.scores,
-          label: prev.label,
+          breakdown: prev.breakdown,
           lastSeen: now,
         });
       } else {
         nextTracks.push({
           box: det,
           scores: null,
-          label: "",
+          breakdown: [],
           lastSeen: now,
         });
       }
@@ -88,12 +91,31 @@ export const createTracker = () => {
     for (let i = 0; i < tracks.length && i < scoresList.length; i++) {
       const smoothed = emaScores(tracks[i].scores, scoresList[i]);
       tracks[i].scores = smoothed;
-      tracks[i].label = magnifyResults(EMOTIONS)(smoothed);
+      tracks[i].breakdown = rankEmotions(EMOTIONS, smoothed);
     }
-    return tracks.map((t) => t.label);
+    return tracks.map((t) => t.breakdown);
   };
 
-  const getLabels = () => tracks.map((t) => t.label);
+  const getPrimaryBreakdown = () => {
+    if (!tracks.length) return [];
+    let bestIdx = 0;
+    let bestArea = boxArea(tracks[0].box);
+    for (let i = 1; i < tracks.length; i++) {
+      const area = boxArea(tracks[i].box);
+      if (area > bestArea) {
+        bestArea = area;
+        bestIdx = i;
+      }
+    }
+    return tracks[bestIdx].breakdown || [];
+  };
 
-  return { updateDetections, updateScores, getLabels };
+  const getFaceCount = () => tracks.length;
+
+  return {
+    updateDetections,
+    updateScores,
+    getPrimaryBreakdown,
+    getFaceCount,
+  };
 };
