@@ -178,16 +178,18 @@ const ManageVideoOnCanvas = () => {
       <div className="app-container">
         <Header />
 
-        <CameraViewport
-          webcamRef={webcamRef}
-          constraints={constraints}
-          setConstraints={setConstraints}
-          isModelLoaded={isModelSet}
-          loadProgress={loadProgress}
-          faceCount={faceCount}
-        />
+        <div className="workspace-grid">
+          <CameraViewport
+            webcamRef={webcamRef}
+            constraints={constraints}
+            setConstraints={setConstraints}
+            isModelLoaded={isModelSet}
+            loadProgress={loadProgress}
+            faceCount={faceCount}
+          />
 
-        <EmotionBreakdown breakdown={breakdown} isModelLoaded={isModelSet} />
+          <EmotionBreakdown breakdown={breakdown} isModelLoaded={isModelSet} />
+        </div>
 
         {isDebug && (
           <aside className="debug-hud" aria-label="Performance diagnostics">

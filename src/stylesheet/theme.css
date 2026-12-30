@@ -48,6 +48,24 @@ body {
   gap: 20px;
 }
 
+.workspace-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 20px;
+  align-items: start;
+}
+
+@media (min-width: 960px) {
+  .app-container {
+    max-width: 1120px;
+  }
+
+  .workspace-grid {
+    grid-template-columns: minmax(0, 1.35fr) minmax(320px, 1fr);
+    gap: 24px;
+  }
+}
+
 /* Header */
 .site-header {
   display: flex;
