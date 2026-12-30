@@ -9,6 +9,7 @@ const CameraViewport = ({
   isModelLoaded,
   loadProgress,
   tracks,
+  primaryFaceId,
 }) => {
   const viewportRef = useRef(null);
   const [devices, setDevices] = useState([]);
@@ -141,6 +142,7 @@ const CameraViewport = ({
             />
             <FaceOverlay
               tracks={tracks}
+              primaryFaceId={primaryFaceId}
               viewportSize={viewportSize}
               videoSize={videoSize}
               isMirrored={isMirrored}

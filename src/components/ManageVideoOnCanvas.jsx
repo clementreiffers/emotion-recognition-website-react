@@ -41,6 +41,7 @@ const ManageVideoOnCanvas = () => {
   const [isModelSet, setIsModelSet] = useState(false);
   const [loadProgress, setLoadProgress] = useState(0);
   const [tracks, setTracks] = useState([]);
+  const [primaryFaceId, setPrimaryFaceId] = useState(null);
   const [constraints, setConstraints] = useState({
     width: { ideal: 640 },
     height: { ideal: 480 },
@@ -125,12 +126,13 @@ const ManageVideoOnCanvas = () => {
         const detectMs = performance.now() - t0;
 
         const rawDetections = normalizeDetections(result, video);
-        const trackedBoxes = trackerRef.current.updateDetections(
+        const confirmedTracks = trackerRef.current.updateDetections(
           rawDetections,
           now
         );
 
-        setTracks(trackerRef.current.getTracks());
+        setTracks(confirmedTracks);
+        setPrimaryFaceId(trackerRef.current.getPrimaryId());
 
         if (isDebug) {
           setDebugStats((prev) => ({
@@ -140,18 +142,24 @@ const ManageVideoOnCanvas = () => {
         }
 
         if (
-          trackedBoxes.length > 0 &&
+          confirmedTracks.length > 0 &&
           engineRef.current &&
           !isPredictingRef.current &&
           now - lastPredictTime >= INFERENCE_INTERVAL_MS
         ) {
           isPredictingRef.current = true;
           lastPredictTime = now;
+          const trackIds = confirmedTracks.map((t) => t.id);
+          const boxes = confirmedTracks.map((t) => t.box);
 
           engineRef.current
-            .predictScores(video, trackedBoxes)
+            .predictScores(video, boxes)
             .then(({ scoresList, inferMs, numTensors }) => {
-              trackerRef.current.updateScores(scoresList);
+              const scoresById = {};
+              for (let i = 0; i < trackIds.length && i < scoresList.length; i++) {
+                scoresById[trackIds[i]] = scoresList[i];
+              }
+              trackerRef.current.updateScoresById(scoresById);
               setTracks(trackerRef.current.getTracks());
 
               if (isDebug) {
@@ -191,6 +199,7 @@ const ManageVideoOnCanvas = () => {
             isModelLoaded={isModelSet}
             loadProgress={loadProgress}
             tracks={tracks}
+            primaryFaceId={primaryFaceId}
           />
 
           <EmotionBreakdown tracks={tracks} isModelLoaded={isModelSet} />

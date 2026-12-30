@@ -1,14 +1,20 @@
 import React from "react";
 import { projectBoxToViewport } from "../Common/viewportMapping";
 
-const FaceOverlay = ({ tracks, viewportSize, videoSize, isMirrored }) => {
+const FaceOverlay = ({
+  tracks,
+  primaryFaceId,
+  viewportSize,
+  videoSize,
+  isMirrored,
+}) => {
   if (!tracks?.length || !viewportSize.width || !videoSize.width) {
     return null;
   }
 
   return (
     <div className="face-overlay" aria-hidden="true">
-      {tracks.map((track, idx) => {
+      {tracks.map((track) => {
         const rect = projectBoxToViewport(track.box, {
           videoWidth: videoSize.width,
           videoHeight: videoSize.height,
@@ -26,7 +32,7 @@ const FaceOverlay = ({ tracks, viewportSize, videoSize, isMirrored }) => {
         return (
           <div
             key={track.id}
-            className={`face-reticle ${idx === 0 ? "is-primary" : ""}`}
+            className={`face-reticle ${track.id === primaryFaceId ? "is-primary" : ""}`}
             style={{
               transform: `translate3d(${rect.left.toFixed(1)}px, ${rect.top.toFixed(1)}px, 0)`,
               width: `${rect.width.toFixed(1)}px`,
