@@ -105,71 +105,77 @@ const ManageVideoOnCanvas = () => {
   useEffect(() => {
     if (!isModelSet) return undefined;
 
-    const tick = async () => {
+    let animationFrameId;
+    let lastPredictTime = 0;
+
+    const loop = () => {
       const video = webcamRef.current?.video;
-      if (
-        !video ||
-        video.readyState < 2 ||
-        !faceDetectorRef.current ||
-        !engineRef.current ||
-        isPredictingRef.current
-      ) {
-        return;
-      }
-
-      if (video.currentTime === lastVideoTimeRef.current) {
-        return;
-      }
-      lastVideoTimeRef.current = video.currentTime;
-
       const now = performance.now();
-      const t0 = now;
-      const result = faceDetectorRef.current.detectForVideo(video, now);
-      const detectMs = performance.now() - t0;
 
-      const rawDetections = normalizeDetections(result, video);
-      const trackedBoxes = trackerRef.current.updateDetections(
-        rawDetections,
-        now
-      );
+      if (
+        video &&
+        video.readyState >= 2 &&
+        faceDetectorRef.current &&
+        video.currentTime !== lastVideoTimeRef.current
+      ) {
+        lastVideoTimeRef.current = video.currentTime;
 
-      if (!trackedBoxes.length) {
-        setTracks([]);
-        if (isDebug) {
-          setDebugStats((prev) => ({
-            ...prev,
-            detectMs: Number(detectMs.toFixed(1)),
-          }));
-        }
-        return;
-      }
+        const t0 = performance.now();
+        const result = faceDetectorRef.current.detectForVideo(video, now);
+        const detectMs = performance.now() - t0;
 
-      setTracks(trackerRef.current.getTracks());
+        const rawDetections = normalizeDetections(result, video);
+        const trackedBoxes = trackerRef.current.updateDetections(
+          rawDetections,
+          now
+        );
 
-      isPredictingRef.current = true;
-      try {
-        const { scoresList, inferMs, numTensors } =
-          await engineRef.current.predictScores(video, trackedBoxes);
-        trackerRef.current.updateScores(scoresList);
         setTracks(trackerRef.current.getTracks());
 
         if (isDebug) {
           setDebugStats((prev) => ({
             ...prev,
             detectMs: Number(detectMs.toFixed(1)),
-            inferMs: Number(inferMs.toFixed(1)),
-            numTensors,
           }));
         }
-      } catch (err) {
-        console.error("Prediction error:", err);
-      } finally {
-        isPredictingRef.current = false;
+
+        if (
+          trackedBoxes.length > 0 &&
+          engineRef.current &&
+          !isPredictingRef.current &&
+          now - lastPredictTime >= INFERENCE_INTERVAL_MS
+        ) {
+          isPredictingRef.current = true;
+          lastPredictTime = now;
+
+          engineRef.current
+            .predictScores(video, trackedBoxes)
+            .then(({ scoresList, inferMs, numTensors }) => {
+              trackerRef.current.updateScores(scoresList);
+              setTracks(trackerRef.current.getTracks());
+
+              if (isDebug) {
+                setDebugStats((prev) => ({
+                  ...prev,
+                  inferMs: Number(inferMs.toFixed(1)),
+                  numTensors,
+                }));
+              }
+            })
+            .catch((err) => {
+              console.error("Prediction error:", err);
+            })
+            .finally(() => {
+              isPredictingRef.current = false;
+            });
+        }
       }
+
+      animationFrameId = window.requestAnimationFrame(loop);
     };
 
-    const intervalId = window.setInterval(tick, INFERENCE_INTERVAL_MS);
-    return () => window.clearInterval(intervalId);
+    animationFrameId = window.requestAnimationFrame(loop);
+    return () => window.cancelAnimationFrame(animationFrameId);
   }, [isModelSet, isDebug]);
 
   return (

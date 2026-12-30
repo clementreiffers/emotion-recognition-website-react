@@ -14,7 +14,7 @@ describe("createTracker", () => {
       [{ xMin: 0.2, yMin: 0.1, xMax: 0.4, yMax: 0.3 }],
       120
     );
-    expect(second[0].xMin).toBeCloseTo(0.14);
+    expect(second[0].xMin).toBeCloseTo(0.175);
   });
 
   it("keeps box during grace period and drops after expiry", () => {

@@ -1,7 +1,7 @@
 import { EMOTIONS } from "../Constants/emotionRecognizer.constant";
 import { rankEmotions } from "./magnifyResults";
 
-const BOX_ALPHA = 0.4;
+const BOX_ALPHA = 0.75;
 const SCORE_ALPHA = 0.35;
 const GRACE_MS = 200;
 const MAX_MATCH_DIST = 0.25;

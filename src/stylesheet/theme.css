@@ -252,7 +252,7 @@ body {
   top: 0;
   left: 0;
   will-change: transform, width, height;
-  transition: transform 90ms linear, width 90ms linear, height 90ms linear;
+  transition: transform 45ms linear, width 45ms linear, height 45ms linear;
   --reticle-color: var(--text-primary);
 }
 
