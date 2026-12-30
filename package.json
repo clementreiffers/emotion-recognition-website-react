@@ -7,6 +7,7 @@
   "dependencies": {
     "@mediapipe/tasks-vision": "^1.5.0",
     "@tensorflow/tfjs": "^4.22.0",
+    "@tensorflow/tfjs-backend-wasm": "^4.22.0",
     "@tensorflow/tfjs-backend-webgpu": "^4.22.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",

@@ -39,10 +39,27 @@ export default defineConfig({
               },
             },
           },
+          {
+            urlPattern: /^https:\/\/cdn\.jsdelivr\.net\/npm\/@tensorflow\/tfjs-backend-wasm/,
+            handler: "CacheFirst",
+            options: {
+              cacheName: "tfjs-wasm-cache",
+              expiration: {
+                maxEntries: 10,
+                maxAgeSeconds: 60 * 60 * 24 * 30,
+              },
+              cacheableResponse: {
+                statuses: [0, 200],
+              },
+            },
+          },
         ],
       },
     }),
   ],
+  worker: {
+    format: "es",
+  },
   build: {
     outDir: "dist",
     sourcemap: false,
