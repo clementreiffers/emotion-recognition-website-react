@@ -1,1 +1,0 @@
-if('serviceWorker' in navigator) {window.addEventListener('load', () => {navigator.serviceWorker.register('/emotion-recognition-website-react/sw.js', { scope: '/emotion-recognition-website-react/' })})}
