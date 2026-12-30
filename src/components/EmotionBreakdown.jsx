@@ -8,16 +8,18 @@ const DEFAULT_BREAKDOWN = EMOTIONS.map((e) => ({
   percentage: 0,
 }));
 
-const EmotionBreakdown = ({ breakdown, isModelLoaded }) => {
+const FaceEmotionCard = ({ faceId, breakdown, isModelLoaded, showFaceId }) => {
   const hasPrediction = breakdown && breakdown.length > 0;
   const items = hasPrediction ? breakdown : DEFAULT_BREAKDOWN;
   const top = hasPrediction ? items[0] : null;
 
   return (
-    <section className="emotion-panel" aria-label="Emotion analysis">
+    <section className="emotion-panel" aria-label={`Emotion analysis face ${faceId}`}>
       <div className="dominant-row">
         <div className="dominant-meta">
-          <span className="dominant-kicker">Dominant emotion</span>
+          <span className="dominant-kicker">
+            {showFaceId ? `Face #${faceId} — Dominant` : "Dominant emotion"}
+          </span>
           <span className={`dominant-label ${top ? "" : "is-idle"}`}>
             {top
               ? top.label
@@ -54,6 +56,37 @@ const EmotionBreakdown = ({ breakdown, isModelLoaded }) => {
         })}
       </div>
     </section>
+  );
+};
+
+const EmotionBreakdown = ({ tracks, isModelLoaded }) => {
+  if (!tracks || tracks.length === 0) {
+    return (
+      <div className="emotion-stack">
+        <FaceEmotionCard
+          faceId={1}
+          breakdown={[]}
+          isModelLoaded={isModelLoaded}
+          showFaceId={false}
+        />
+      </div>
+    );
+  }
+
+  const showFaceId = tracks.length > 1;
+
+  return (
+    <div className="emotion-stack">
+      {tracks.map((track) => (
+        <FaceEmotionCard
+          key={track.id}
+          faceId={track.id}
+          breakdown={track.breakdown}
+          isModelLoaded={isModelLoaded}
+          showFaceId={showFaceId}
+        />
+      ))}
+    </div>
   );
 };
 

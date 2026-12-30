@@ -40,8 +40,7 @@ const ManageVideoOnCanvas = () => {
 
   const [isModelSet, setIsModelSet] = useState(false);
   const [loadProgress, setLoadProgress] = useState(0);
-  const [faceCount, setFaceCount] = useState(0);
-  const [breakdown, setBreakdown] = useState([]);
+  const [tracks, setTracks] = useState([]);
   const [constraints, setConstraints] = useState({
     width: { ideal: 640 },
     height: { ideal: 480 },
@@ -133,11 +132,9 @@ const ManageVideoOnCanvas = () => {
         rawDetections,
         now
       );
-      const count = trackerRef.current.getFaceCount();
-      setFaceCount(count);
 
       if (!trackedBoxes.length) {
-        setBreakdown([]);
+        setTracks([]);
         if (isDebug) {
           setDebugStats((prev) => ({
             ...prev,
@@ -147,12 +144,14 @@ const ManageVideoOnCanvas = () => {
         return;
       }
 
+      setTracks(trackerRef.current.getTracks());
+
       isPredictingRef.current = true;
       try {
         const { scoresList, inferMs, numTensors } =
           await engineRef.current.predictScores(video, trackedBoxes);
         trackerRef.current.updateScores(scoresList);
-        setBreakdown([...trackerRef.current.getPrimaryBreakdown()]);
+        setTracks(trackerRef.current.getTracks());
 
         if (isDebug) {
           setDebugStats((prev) => ({
@@ -185,10 +184,10 @@ const ManageVideoOnCanvas = () => {
             setConstraints={setConstraints}
             isModelLoaded={isModelSet}
             loadProgress={loadProgress}
-            faceCount={faceCount}
+            tracks={tracks}
           />
 
-          <EmotionBreakdown breakdown={breakdown} isModelLoaded={isModelSet} />
+          <EmotionBreakdown tracks={tracks} isModelLoaded={isModelSet} />
         </div>
 
         {isDebug && (

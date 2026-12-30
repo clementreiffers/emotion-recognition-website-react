@@ -40,6 +40,7 @@ const emaScores = (prev, next, alpha = SCORE_ALPHA) => {
 
 export const createTracker = () => {
   let tracks = [];
+  let nextId = 1;
 
   const updateDetections = (rawDetections, now) => {
     const usedTrackIndices = new Set();
@@ -62,6 +63,7 @@ export const createTracker = () => {
         usedTrackIndices.add(bestIdx);
         const prev = tracks[bestIdx];
         nextTracks.push({
+          id: prev.id,
           box: emaBox(prev.box, det),
           scores: prev.scores,
           breakdown: prev.breakdown,
@@ -69,6 +71,7 @@ export const createTracker = () => {
         });
       } else {
         nextTracks.push({
+          id: nextId++,
           box: det,
           scores: null,
           breakdown: [],
@@ -84,6 +87,9 @@ export const createTracker = () => {
     }
 
     tracks = nextTracks;
+    if (!tracks.length) {
+      nextId = 1;
+    }
     return tracks.map((t) => t.box);
   };
 
@@ -112,10 +118,18 @@ export const createTracker = () => {
 
   const getFaceCount = () => tracks.length;
 
+  const getTracks = () =>
+    tracks.map((t) => ({
+      id: t.id,
+      box: t.box,
+      breakdown: t.breakdown || [],
+    }));
+
   return {
     updateDetections,
     updateScores,
     getPrimaryBreakdown,
     getFaceCount,
+    getTracks,
   };
 };

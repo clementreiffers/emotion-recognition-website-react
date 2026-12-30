@@ -240,6 +240,86 @@ body {
   transform: scaleX(-1);
 }
 
+.face-overlay {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.face-reticle {
+  position: absolute;
+  top: 0;
+  left: 0;
+  will-change: transform, width, height;
+  transition: transform 90ms linear, width 90ms linear, height 90ms linear;
+  --reticle-color: var(--text-primary);
+}
+
+.face-reticle.is-primary {
+  --reticle-color: var(--accent-red);
+}
+
+.reticle-corner {
+  position: absolute;
+  width: 14px;
+  height: 14px;
+  border-color: var(--reticle-color);
+  border-style: solid;
+  border-width: 0;
+}
+
+.reticle-corner.tl {
+  top: 0;
+  left: 0;
+  border-top-width: 2px;
+  border-left-width: 2px;
+}
+
+.reticle-corner.tr {
+  top: 0;
+  right: 0;
+  border-top-width: 2px;
+  border-right-width: 2px;
+}
+
+.reticle-corner.bl {
+  bottom: 0;
+  left: 0;
+  border-bottom-width: 2px;
+  border-left-width: 2px;
+}
+
+.reticle-corner.br {
+  bottom: 0;
+  right: 0;
+  border-bottom-width: 2px;
+  border-right-width: 2px;
+}
+
+.reticle-tag {
+  position: absolute;
+  bottom: calc(100% + 6px);
+  left: 0;
+  background: rgba(10, 10, 10, 0.85);
+  border: 1px solid var(--reticle-color);
+  color: var(--text-primary);
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  padding: 2px 7px;
+  border-radius: 3px;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.emotion-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
 .camera-error {
   position: absolute;
   inset: 0;
