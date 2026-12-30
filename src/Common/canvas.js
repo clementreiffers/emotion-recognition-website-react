@@ -31,12 +31,9 @@ const _drawLabel = (context, text, { x, y, width }) => {
   context.fillText(text, x + 8, panelY + SIZE_EMOTION_PANEL * 0.7, width - 16);
 };
 
-const drawOnCanvas = (context, video, detections, labels) => {
-  if (!video || video.readyState < 2) return;
-
+const drawOnCanvas = (context, detections, labels) => {
   const { width, height } = context.canvas;
   context.clearRect(0, 0, width, height);
-  context.drawImage(video, 0, 0, width, height);
 
   for (let i = 0; i < detections.length; i++) {
     const bb = detections[i];

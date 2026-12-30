@@ -2,22 +2,20 @@ import { RESIZE_SHAPE } from "../Constants/emotionRecognizer.constant";
 
 const clamp = (val, min, max) => Math.max(min, Math.min(max, val));
 
-const extractFaceTensor = (tf, video, boundingBox) => {
+const extractFacesBatchTensor = (tf, frameSource, boundingBoxes) => {
   return tf.tidy(() => {
-    const videoTensor = tf.browser.fromPixels(video).toFloat();
-    const y1 = clamp(boundingBox.yMin, 0, 1);
-    const x1 = clamp(boundingBox.xMin, 0, 1);
-    const y2 = clamp(boundingBox.yMax, 0, 1);
-    const x2 = clamp(boundingBox.xMax, 0, 1);
+    const frameTensor = tf.browser.fromPixels(frameSource).toFloat();
+    const batched = frameTensor.expandDims(0);
+    const boxes = boundingBoxes.map((bb) => [
+      clamp(bb.yMin, 0, 1),
+      clamp(bb.xMin, 0, 1),
+      clamp(bb.yMax, 0, 1),
+      clamp(bb.xMax, 0, 1),
+    ]);
+    const boxIndices = new Array(boxes.length).fill(0);
 
-    const batched = videoTensor.expandDims(0);
-    return tf.image.cropAndResize(
-      batched,
-      [[y1, x1, y2, x2]],
-      [0],
-      RESIZE_SHAPE
-    );
+    return tf.image.cropAndResize(batched, boxes, boxIndices, RESIZE_SHAPE);
   });
 };
 
-export { extractFaceTensor };
+export { extractFacesBatchTensor };

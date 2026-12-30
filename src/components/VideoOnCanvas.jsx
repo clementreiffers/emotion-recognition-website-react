@@ -1,23 +1,28 @@
 import React from "react";
 import Webcam from "react-webcam";
 
-const VideoOnCanvas = ({ canvasRef, webcamRef, constraints }) => (
+const VideoOnCanvas = ({
+  canvasRef,
+  webcamRef,
+  constraints,
+  onVideoMetadata,
+}) => (
   <div>
-    <canvas
-      ref={canvasRef}
-      width={1280}
-      height={720}
-      style={{ objectFit: "cover" }}
-      className="canvas"
-    />
     <Webcam
       audio={false}
-      width={1280}
-      height={720}
+      width={640}
+      height={480}
       mirrored={false}
       ref={webcamRef}
       videoConstraints={constraints}
-      style={{ display: "none" }}
+      onLoadedMetadata={onVideoMetadata}
+      className="webcam-video"
+    />
+    <canvas
+      ref={canvasRef}
+      width={640}
+      height={480}
+      className="canvas"
     />
   </div>
 );

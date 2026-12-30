@@ -1,41 +1,51 @@
 body {
-    margin: 0;
+  margin: 0;
+  overflow: hidden;
+  background-color: #000;
+}
+
+.webcam-video,
+.canvas {
+  position: fixed;
+  inset: 0;
+  height: 100%;
+  width: 100%;
+  object-fit: cover;
+}
+
+.webcam-video {
+  z-index: 0;
 }
 
 .canvas {
-    position: fixed;
-    height: 100%;
-    width: 100%;
+  z-index: 1;
+  pointer-events: none;
 }
 
 .info {
-    text-align: center;
-    font-size: 200%;
-    position: fixed;
-    z-index: 2;
-    color: white;
-    background-color: black;
-    border-bottom-right-radius: 20px;
-    padding: 2%;
-    opacity: 0.7;
+  text-align: center;
+  font-size: 200%;
+  position: fixed;
+  z-index: 2;
+  color: white;
+  background-color: black;
+  border-bottom-right-radius: 20px;
+  padding: 2%;
+  opacity: 0.7;
 }
 
-.info button{
-    border-radius: 40px;
-    font-size: 110%;
+.info button {
+  border-radius: 40px;
+  font-size: 110%;
 }
 
-.cameraSelector{
-    width:100%;
-    font-size: 80%;
-}
-
-@media only screen and (max-device-width: 640px) {
+.cameraSelector {
+  width: 100%;
+  font-size: 80%;
 }
 
 @media only screen and (max-device-width: 768px) {
-    .info{
-        font-size: 120%;
-    }
-
+  .info {
+    font-size: 120%;
+  }
 }
